@@ -130,3 +130,44 @@ test('template-local check is read-only and the demonstration cites exact revisi
     assert.ok(read(record).includes(hash));
   }
 });
+
+test('custom EJS selects only the named edition and the starter reports incomplete coverage', (t) => {
+  const cwd = project(t, 'ai');
+  const manuscript = join(cwd, 'manuscript');
+  const config = join(cwd, 'book.config.yml');
+  fs.writeFileSync(join(manuscript, 'old.md.ejs'), '# Earlier edition\n\nOnly in the archive.\n');
+  fs.writeFileSync(
+    join(manuscript, 'index.md.ejs'),
+    [
+      "<% if (meta.edition === 'current') { %>",
+      "<%- include('./contents.md.ejs') %>",
+      "<% } else if (meta.edition === 'earlier') { %>",
+      "<%- include('./old.md.ejs') %>",
+      "<% } else { throw new Error('Unknown edition') } %>",
+    ].join('\n')
+  );
+  fs.writeFileSync(
+    config,
+    fs.readFileSync(config, 'utf8').replace('    language: en', '    language: en\n    edition: current') +
+      '\n  earlier:\n    meta: { edition: earlier }\n    stages: [{name: ejs}, {name: markdown}, {name: writeHtml}]\n'
+  );
+  const html = proof(cwd);
+  assert.match(html, /Room on the card/);
+  assert.doesNotMatch(html, /Only in the archive/);
+  run(cwd, 'build', 'earlier');
+  const earlier = fs.readFileSync(join(cwd, 'build/earlier/index.html'), 'utf8');
+  assert.match(earlier, /Only in the archive/);
+  assert.doesNotMatch(earlier, /Room on the card/);
+  const check = spawnSync(process.execPath, ['tools/check-book.mjs'], { cwd, encoding: 'utf8' });
+  assert.equal(check.status, 2, check.stderr);
+});
+
+test('all includes a declared empty EPUB mapping in a project without PDF', (t) => {
+  const cwd = project(t, 'simple');
+  const config = join(cwd, 'book.config.yml');
+  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').split('\n  pdf:')[0] + '\n');
+  run(cwd, 'build', 'all');
+  assert.ok(fs.statSync(join(cwd, 'build/html/index.html')).size);
+  assert.equal(JSON.parse(fs.readFileSync(join(cwd, 'build/epub/epubcheck.json'))).passed, true);
+  assert.ok(!fs.existsSync(join(cwd, 'build/pdf')));
+});
