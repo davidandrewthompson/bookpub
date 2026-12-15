@@ -36,6 +36,8 @@ const binPath = path.join(__dirname, 'bookpub.js');
 const child = spawn(process.argv[0], [binPath, 'new', ...args], { stdio: 'inherit' });
 
 // When the spawned process closes, exit with the same exit code.
-child.on('close', (code) => {
-  process.exit(code);
+child.on('error', error => {
+  console.error(error.message);
+  process.exitCode = 1;
 });
+child.on('close', code => { process.exitCode = code ?? 1; });

@@ -26,58 +26,36 @@
  */
 
 import { program } from 'commander';
-import chalk from 'chalk';
+import { readFileSync } from 'node:fs';
 import { build } from '../src/commands/build.js';
-import { newProject } from '../src/commands/new.js';
 
-program
-  .name('bookpub')
-  .description('A modular pipeline for building books from EJS + Markdown')
-  .version('1.0.0');
+const {version} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+program.name('bookpub')
+  .description('Build books with modular publishing pipelines')
+  .version(version);
 
-/**
- * Build Command
- * @example
- * // Build an HTML version of your manuscript:
- * bookpub build html
- */
-program
-  .command('build [buildtype]')
-  .description(`${chalk.greenBright('Builds the manuscript into the specified output format (pdf, epub, html, etc.)')}\n\n`)
-  .action(async (buildtype) => {
-    await build({ buildtype });
+program.command('build [buildtype]')
+  .description('Build a pipeline (default html) or all declared pipelines')
+  .action(buildtype => build({buildtype}));
+
+program.command('new <projectName>')
+  .description('Create a book from a bundled example or Git')
+  .option('--template <source>', 'ai (default), simple or a Git URL')
+  .action(async (projectName, options) => {
+    const {newProject} = await import('../src/commands/new.js');
+    await newProject(projectName, options, version);
   });
 
-/**
- * New Project Command
- * @example
- * // Create a new Bookpub project named "my-book":
- * bookpub new my-book
- */
-program
-  .command('new <projectName>')
-  .description(`${chalk.greenBright('Create a new BookPub project')}\n\n`)
-  .action(async (projectName) => {
-    console.log(chalk.greenBright(`\nLet's create your new book project: ${chalk.yellowBright(projectName)}\n`));
-    await newProject(projectName);
-  });
-
-/**
- * Development Command
- * @example
- * // Run Bookpub in development mode for an HTML build:
- * bookpub dev html
- */
-program
-  .command('dev <buildType>')
-  .description(`${chalk.greenBright('Run Bookpub in development mode:')}
-                    * Serve the build asset via browser localhost:3000
-                    * Watch for changes and live reload\n`)
-  .action(async (buildType) => {
-    const { dev } = await import('../src/commands/dev.js');
+program.command('dev <buildType>')
+  .description('Serve a local proof and refresh it on edits')
+  .action(async buildType => {
+    const {dev} = await import('../src/commands/dev.js');
     await dev(buildType);
   });
 
-
-// Parse command-line arguments.
-program.parse(process.argv);
+try {
+  await program.parseAsync(process.argv);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}
