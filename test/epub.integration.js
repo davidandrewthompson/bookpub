@@ -203,12 +203,21 @@ test('real warnings pass by default and fail when failOnWarnings is enabled', as
   await assert.rejects(checkEpub({}, { stageConfig: { config: { inputFile, failOnWarnings: true } } }), /EPUB validation failed/);
 });
 
-test('the shipped example book passes the complete pipeline', async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'Bookpub EPUB example-'));
-  projects.push(dir);
-  await fs.cp(path.join(repo, 'src/templates/example-book'), dir, { recursive: true });
-  const result = build(dir);
-  assert.equal(result.status, 0, result.output);
-  const { bytes } = await archive(dir);
-  assert.ok(bytes.length > 0);
-});
+for (const template of ['simple', 'ai']) {
+  test('the shipped ' + template + ' book passes the complete pipeline', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'Bookpub EPUB example-'));
+    projects.push(root);
+    const created = spawnSync(process.execPath, [cli, 'new', 'book', '--template', template],
+      { cwd: root, encoding: 'utf8', timeout: 15000 });
+    assert.equal(created.status, 0, created.stderr);
+    const dir = path.join(root, 'book');
+    const result = build(dir);
+    assert.equal(result.status, 0, result.output);
+    const { bytes, files } = await archive(dir);
+    assert.ok(bytes.length > 0);
+    assert.doesNotMatch(strFromU8(files['EPUB/text/ch001.xhtml']), /&lt;!DOCTYPE/);
+    const report = JSON.parse(await fs.readFile(path.join(dir, 'build/epub/epubcheck.json')));
+    assert.equal(report.passed, true);
+    assert.equal(report.warningCount, 0);
+  });
+}
