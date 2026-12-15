@@ -48,7 +48,7 @@ importers:
         specifier: ^10.1.0
         version: 10.1.2
       sass:
-        specifier: ^1.57.0
+        specifier: 1.89.2
         version: 1.89.2
       ws:
         specifier: ^8.18.3
