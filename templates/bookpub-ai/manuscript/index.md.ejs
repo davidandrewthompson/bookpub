@@ -1,0 +1,25 @@
+```{=html}
+<!DOCTYPE html>
+```
+
+<html lang="<%= meta.language %>">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title><%= meta.title %></title>
+<link rel="stylesheet" href="themes/css/styles.<%= buildType %>.css" />
+</head>
+<body>
+
+<% if (buildType !== 'epub') { %>
+<header>
+<p class="title"><%= meta.title %></p>
+<p class="subtitle"><%= meta.subtitle %></p>
+<p class="author"><%= meta.author || '' %></p>
+</header>
+<% } %>
+
+<%- include('./contents.md.ejs') %>
+
+</body>
+</html>

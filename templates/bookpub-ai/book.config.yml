@@ -1,0 +1,28 @@
+global:
+  meta:
+    title: The Clock at Platform Four
+    subtitle: ''
+    # Add an author here when a byline is wanted.
+    language: en
+    description: A volunteer finds two times and space for one label.
+    version: '1.0'
+  stages:
+    - name: markdown
+      config: { pandocPath: pandoc }
+
+buildPipelines:
+  html:
+    stages:
+      - name: ejs
+      - name: markdown
+      - name: themes
+      - name: writeHtml
+  # Inherit the native EPUB pipeline, including validation.
+  epub: {}
+  pdf:
+    stages:
+      - name: ejs
+      - name: markdown
+      - name: themes
+      - name: writeHtml
+      - name: pdf

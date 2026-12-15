@@ -1,6 +1,6 @@
 {
   "name": "bookpub-ai",
-  "revision": "9231d14de4f5f7add26e276a73714d55ed9e9747",
+  "revision": "95ac238134be7261c66adff03aa16d1e4ba11856",
   "sha256": "9ce422bad8f4301c9d9566f9c32e124997684636cd3cb9fce651aca521c4d4c6",
   "files": {
     ".gitignore": "node_modules/\nbuild/\n.bookpub/\n.env\n.env.*\n*.local\n.DS_Store\n",

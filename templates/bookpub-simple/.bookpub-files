@@ -1,0 +1,10 @@
+.gitignore
+README.md
+book.config.yml
+dev/preview.html
+manuscript/index.md.ejs
+manuscript/themes/default/css/styles.epub.scss
+manuscript/themes/default/css/styles.html.scss
+manuscript/themes/default/css/styles.pdf.scss
+package-lock.json
+package.json

@@ -98,7 +98,7 @@ bookpub build html
 bookpub build epub
 ```
 
-Open `build/html/index.html`. The default example is `bookpub-ai`. Its own README describes the manuscript and optional workflow. For a one-file report, start with `bookpub new report --template simple` and edit `manuscript/index.md.ejs`. No account is needed to create either example or build HTML and EPUB with installed tools.
+Open `build/html/index.html`. The default [bookpub-ai](templates/bookpub-ai/) includes a two-chapter manuscript and an optional editorial workflow. For a one-file report, start with [bookpub-simple](templates/bookpub-simple/) using `bookpub new report --template simple` and edit `manuscript/index.md.ejs`. With the tools installed, both starters work offline for creation, HTML and EPUB.
 
 | Selection | Result |
 |---|---|
@@ -126,9 +126,23 @@ This version changes how Git templates are initialized. It uses the selected YAM
 
 Git URLs can use HTTPS, SSH, Git, HTTP or a local `file://` URL. Prefer authenticated HTTPS or SSH and use your credential manager. Do not put secrets in URLs. Creation reads regular tracked files from the resolved commit without checking out or executing the project. It skips Git internals, standard output and dependency directories, common secret filenames, caches and machine settings. Symlinks and submodules are rejected. Review the resulting files before running EJS, a stage or an installer. Filename filters cannot detect arbitrary confidential content. A remote source and uncached dependencies may require network access.
 
-### Updating the bundled examples
+### Maintaining the official templates
 
-From this checkout run `node scripts/bundle-template.mjs simple /path/to/bookpub-simple FULL_COMMIT` and repeat with `ai` and its source. The maintainer of each independent project lists exportable regular UTF-8 files in `.bookpub-files`. The command reads those exact Git blobs. The generated JSON under `src/templates/` preserves dotfiles and nested package files through packing. Do not edit these generated snapshots by hand. Review provenance, reuse rights and inventory, run `pnpm test`, then exercise the packed CLI from a clean consumer before accepting the change.
+Edit the projects under `templates/` in this repository. Each has its own configuration, manuscript, styles and pinned compiler. Keep the AI instructions, writing conventions and editorial tools in `templates/bookpub-ai/`. You can try changes immediately with the checkout's CLI, for example `(cd templates/bookpub-ai && node ../../bin/bookpub.js build html)`.
+
+Each project's sorted `.bookpub-files` lists the regular UTF-8 files a new book receives. Keep tests, local notes and build output out of the list. Review changes to the inventory and reuse rights before staging. From the repository root, after editing the AI example, run
+
+```sh
+git add -- templates/bookpub-ai
+pnpm templates:sync
+git add -- src/templates
+pnpm test
+pnpm pack
+```
+
+Stage whichever template directories you changed. The sync command reads both staged Git trees and generates the offline bundles under `src/templates/`. Commit source and bundles together. The CLI reads those bundles even in a checkout, so rerun sync before testing `bookpub new` against edits. Keeping them in Git preserves dotfiles and lockfiles across package managers and supports installations with scripts disabled.
+
+The revision in a generated book identifies its template directory's Git tree. To check it against a release, run `git rev-parse HEAD:templates/bookpub-ai` at that commit, substituting `bookpub-simple` as needed. Tests and the packing step check the bundles against their source. Try the tarball from a clean project before release.
 
 ## Using Pipelines or Stages
 

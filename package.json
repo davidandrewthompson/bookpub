@@ -9,7 +9,9 @@
     "test:unit": "vitest",
     "test:epub": "node --test test/epub.integration.js",
     "test:features": "cucumber-js --require tests/steps/**/*.js tests/features/**/*.feature",
-    "test": "node --test test/*.js",
+    "templates:sync": "node scripts/bundle-templates.mjs",
+    "prepack": "node --test test/templates.test.js",
+    "test": "node --test test/*.js templates/bookpub-ai/test/*.test.mjs",
     "test:new": "node --test test/creation.test.js test/new.integration.js"
   },
   "bin": {

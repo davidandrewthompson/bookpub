@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PDF proof</title>
+<style>html, body, iframe { height: 100%; width: 100%; margin: 0; border: 0; display: block }</style>
+<iframe src="/book.pdf" title="Current proof"></iframe>
+<script>
+  const pdf = document.querySelector('iframe');
+  const socket = new WebSocket('ws://' + location.host);
+  socket.onmessage = event => {
+    if (event.data === 'reload') pdf.src = '/book.pdf?t=' + Date.now();
+  };
+</script>
+</html>

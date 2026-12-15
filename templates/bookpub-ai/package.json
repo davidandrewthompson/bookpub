@@ -1,0 +1,9 @@
+{
+  "name": "bookpub-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "bookpub": "git+https://github.com/davidandrewthompson/bookpub.git#f0ca9bb368a547f39004ddac924ee97a2c22396b"
+  }
+}

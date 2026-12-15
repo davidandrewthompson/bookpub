@@ -1,0 +1,9 @@
+@page { size: 6in 9in; margin: .8in .75in; @bottom-center { content: counter(page); font: 9pt Georgia, serif; } }
+@page :first { @bottom-center { content: none; } }
+body { font: 11.5pt/1.48 Georgia, serif; }
+header { padding-top: 2in; text-align: center; }
+.title { font-size: 29pt; line-height: 1.1; }
+header p { margin: .9em 0; }
+h1 { break-before: page; margin: .65in 0 .35in; font-size: 20pt; font-weight: normal; }
+p { margin: 0; widows: 2; orphans: 2; }
+body > p + p { text-indent: 1.2em; }

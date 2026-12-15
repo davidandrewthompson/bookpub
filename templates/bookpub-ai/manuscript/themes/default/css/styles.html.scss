@@ -1,0 +1,14 @@
+$ink: #1a303f;
+$accent: #946037;
+html { background: #faf8f2; color: $ink; }
+body { max-width: 36em; margin: 0 auto; padding: 0 1.2em 5em; font: clamp(1.1rem, 1rem + .5vw, 1.35rem)/1.65 Georgia, serif; }
+header { padding: 12vh 0 2em; border-bottom: 1px solid $accent; }
+header p { margin: 0; }
+.title { font-size: clamp(2.2rem, 7vw, 3.8rem); letter-spacing: -.035em; line-height: 1.07; text-wrap: balance; }
+.author, .subtitle { margin-top: .8em; font: 1rem/1.5 system-ui, sans-serif; }
+h1 { margin: 2.5em 0 1.25em; color: $accent; font-size: 1.45em; font-weight: normal; line-height: 1.2; }
+p { margin: .8em 0; }
+@media (prefers-color-scheme: dark) {
+  html { background: #142834; color: #faf8f2; }
+  h1 { color: #ecc597; }
+}

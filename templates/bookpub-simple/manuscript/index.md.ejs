@@ -1,0 +1,40 @@
+```{=html}
+<!DOCTYPE html>
+```
+
+<html lang="<%= meta.language %>">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title><%= meta.title %></title>
+<link rel="stylesheet" href="themes/css/styles.<%= buildType %>.css" />
+</head>
+<body>
+
+# <%= meta.title %>
+
+<% if (meta.subtitle) { %>
+*<%= meta.subtitle %>*
+<% } %>
+
+<% if (meta.author) { %>
+By <%= meta.author %>
+<% } %>
+
+## A small change
+
+For one week we turned the two long tables toward the garden.
+We left the chairs by the door in place.
+
+| Seats | Monday | Friday |
+|:------|-------:|-------:|
+| By the window | 3 | 8 |
+| By the door   | 4 | 4 |
+
+## What we learned
+
+More readers sat by the window on Friday. It was also the first sunny
+afternoon of the week. Next time we’ll count on two sunny days.
+
+</body>
+</html>

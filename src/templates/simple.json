@@ -1,6 +1,6 @@
 {
   "name": "bookpub-simple",
-  "revision": "a59d06bfdc5c35b41cf95b39566cfaea2cf17178",
+  "revision": "c44c761222c77926f6d75ba7f07919fe4a59d0d8",
   "sha256": "95f687549196c498fc68da77e3c908c657e679e43f50656932be930ee932914e",
   "files": {
     ".gitignore": "node_modules/\nbuild/\n.bookpub/\n.env\n.env.*\n*.local\n.DS_Store\n",
