@@ -41,7 +41,7 @@ A lightweight book publishing cli framework providing customizable pipelines wit
   - Pre-Built Stages:  
     - **ejs** (EJS to Markdown)  
     - **markdown** (Markdown to HTML using Pandoc)  
-    - **themes** (SCSS to CSS using SASS and coping assets)  
+    - **themes** (SCSS to CSS using SASS and copying assets)
     - **pdf** (html/css/js to PDF using PrinceXML)
     - **epub** (HTML to an EPUB 3 archive using Pandoc)
     - **epubCheck** (archive validation using epubcheck-ts and its bundled WebAssembly XML engine)
@@ -53,7 +53,7 @@ A lightweight book publishing cli framework providing customizable pipelines wit
 - **Dev Mode**: View the final pipeline result in real time (via browser) as you edit the manuscript.  
 - **Project Settings (book.config.yml)**: Use [YAML](https://spacelift.io/blog/yaml) to define global, pipeline, or stage based settings
   - **Meta** (e.g. title: My Title)
-  - **Config** (e.g. (for EJS... rmWhitespace: true))
+  - **Config** (for example, `pandocPath` for Markdown)
 - **Scaffolding**: Spin up a new bookpub project with a single command that includes all the boilerplate.
 
 ---
@@ -79,78 +79,72 @@ compiler, manual WASM download, or network connection after installation.
     bookpub uses princexml (an advanced PDF typesetting library) in its built-in pdf stage
     * (You can easily use something else, by visiting the [Overriding or Adding Stages](#overriding-or-adding-stages) section)
 
-    Please visit the [PrinceXML Installation Page](https://www.princexml.com/doc/12/doc-install/) for directions on installing Pandoc on your operating system
+    Please visit the [PrinceXML Installation Page](https://www.princexml.com/doc/12/doc-install/) for details about the PDF renderer.
 
 ---
 
 ## Installation
 
-```bash
-# Option 1: Install globally
-npm install -g bookpub
-```
+Use this fork of BookPub. From a reviewed checkout of `davidandrewthompson/bookpub` use `pnpm install --frozen-lockfile` followed by `pnpm pack`. Install the resulting tarball with `npm install -g /path/to/bookpub-1.0.0.tgz` or use the CLI already available on your machine. Record the actual source commit and package digest. The version by itself does not identify a fork.
 
----
+For development use a current Node 22.12+ or 24 environment. Run `pnpm test` with Git and Pandoc available. The runtime requirement is independent of the development tools. A generated book also pins a compatible engine in its own `package.json`. Installing locally and running `./node_modules/.bin/bookpub` chooses that engine explicitly.
 
 ## Quick Start
 
-1. **Create a new Bookpub project**:
-   ```bash
-   bookpub new my-book
-   ```
-   This scaffolds a folder `my-book/` with all necessary boilerplate.
+```sh
+bookpub new my-book
+cd my-book
+bookpub build html
+bookpub build epub
+```
 
-3. **Build a PDF**:
-   ```bash
-   cd my-book
-   bookpub build html
-   ```
-   The output is in `build/html/`.
+Open `build/html/index.html`. The default example is `bookpub-ai`. Its own README describes the manuscript and optional workflow. For a one-file report, start with `bookpub new report --template simple` and edit `manuscript/index.md.ejs`. No account is needed to create either example or build HTML and EPUB with installed tools.
 
-4. **Open** `manuscript/index.md.ejs` to write your content, or **customize** `book.config.yml` with your book’s metadata and pipelines/stages.
+| Selection | Result |
+|---|---|
+| `bookpub new my-book` | In a terminal, choose a source or press Enter for AI. Noninteractive use keeps all defaults. |
+| `bookpub new my-book --template ai` | Bundled `bookpub-ai`. |
+| `bookpub new report --template simple` | Bundled `bookpub-simple`. |
+| `bookpub new my-book --template <git-url>` | Replace the placeholder with a trusted Git clone URL. Resolves the default branch once. |
+| `create-bookpub-project report --template simple` | Same creator and flags. |
 
----
+A flag skips the source question. Enter leaves each metadata value intact. Only explicit answers change `global.meta.title`, `subtitle`, `author`, `description` or `version`. The software package version is separate. Keep the book’s `edition`, if used, in its configuration.
+
+Official books record the template name, revision and creator version in `package.json` and start private. Both snapshots travel with the CLI. Upgrading BookPub never synchronizes your project. To compare versions, create a separate directory and review the diff. Keep old pins and backups until the new proofs are satisfactory.
+
+Use `bookpub dev html` to preview edits at `http://127.0.0.1:3000/`. Set `BROWSER=none` to suppress automatic opening. Use `bookpub build pdf` or `bookpub dev pdf` on a host with `prince-books`. The viewer in `dev/preview.html` loads `/book.pdf`. The previous viewer path `/pdf/book.pdf` also works. Run one preview at a time.
 
 ## Project Structure
 
-When you create a new Bookpub project (e.g. `my-book/`), you’ll typically see:
+Run commands at the root of the book. The engine reads `book.config.yml`. The built-in EJS stage starts at `manuscript/index.md.ejs` with `meta` and `buildType`. The default theme reads `manuscript/themes/default/css/styles.<type>.scss`. To reuse another entry, set `config.styleType` on the themes stage. Keep only public resources under the theme. Use `stages/<name>/index.js` for an optional local stage. The production pipeline is independent of template metadata and authoring instructions.
 
-```
-my-book/
-├── .gitignore
-├── README.md
-├── book.config.yml
-├── manuscript/
-│   ├── index.md.ejs
-│   └── themes/
-|       └── default/
-│           ├── css/
-│           │   ├── styles.pdf.scss
-│           │   └── styles.epub.scss
-│           ├── images/
-│           └── ...
-├── stages/
-├── package.json
-└── ...
-```
+### Existing projects and custom templates
 
-- **`book.config.yml`**: Central config for metadata, pipeline definitions, etc.
-- **`manuscript/`**: The source files for your book.  
-  - `index.md.ejs` is your main entry point, combining EJS + Markdown.  
-  - `themes/` holds SCSS/CSS, images, fonts, etc.
-- **`stages/`**: (Optional) Put custom stages or override existing ones here.  
-- **`package.json`**: The project’s local dependencies (including `bookpub`).
+Existing books can continue to build in their own directories. Never initialize over an existing book. A destination must be new, with an existing parent. The package name is derived from the destination. The CLI leaves installation, Git initialization and builds to the author.
 
----
+This version changes how Git templates are initialized. It uses the selected YAML, preserves the selected dependency and scripts, and stops if the configuration is missing or invalid. If your template previously depended on the bundled YAML, commit your own `book.config.yml` with a `global.meta` mapping and your pipelines. The following example supplies the production settings. Set a deliberate dependency pin in your template if it needs a local CLI. A custom project without `package.json` can use an already installed CLI.
+
+Git URLs can use HTTPS, SSH, Git, HTTP or a local `file://` URL. Prefer authenticated HTTPS or SSH and use your credential manager. Do not put secrets in URLs. Creation reads regular tracked files from the resolved commit without checking out or executing the project. It skips Git internals, standard output and dependency directories, common secret filenames, caches and machine settings. Symlinks and submodules are rejected. Review the resulting files before running EJS, a stage or an installer. Filename filters cannot detect arbitrary confidential content. A remote source and uncached dependencies may require network access.
+
+### Updating the bundled examples
+
+From this checkout run `node scripts/bundle-template.mjs simple /path/to/bookpub-simple FULL_COMMIT` and repeat with `ai` and its source. The maintainer of each independent project lists exportable regular UTF-8 files in `.bookpub-files`. The command reads those exact Git blobs. The generated JSON under `src/templates/` preserves dotfiles and nested package files through packing. Do not edit these generated snapshots by hand. Review provenance, reuse rights and inventory, run `pnpm test`, then exercise the packed CLI from a clean consumer before accepting the change.
 
 ## Using Pipelines or Stages
 
 ### Default Pipelines & Stages (`book.config.yml`)
 
-Bookpub comes with a couple pipelines pre-defined for `html` and `pdf` that have pre-built stages (_all of which you can override_):
+The reference projects supply HTML and PDF stages. The empty EPUB mapping enables the built-in list in `bookpub build all`. Do not replace it with `stages: []`.
 
 ```yaml
+global:
+  meta: { title: My Book, language: en }
+  stages:
+    - name: markdown
+      config: { pandocPath: pandoc }
+
 buildPipelines:
+  epub: {}
   html:
     stages:
       - name: ejs
@@ -242,7 +236,7 @@ The `epub` stage accepts these options under `config`:
 | `coverImage` | None | Project-relative path to a separate EPUB cover image |
 | `css` | The theme's compiled EPUB stylesheet | Project-relative CSS file, array of files, or `[]` for Pandoc defaults |
 
-For example, add `config: { outputFile: over-coffee.epub }` to the `epub` stage.
+For example, add `config: { outputFile: sample.epub }` to the `epub` stage.
 An explicit `coverImage` adds a separate cover page; omit an existing manuscript
 cover for that build if you want to avoid repeating it.
 
@@ -278,35 +272,29 @@ assets, metadata, cover images, and the shipped example.
 ### Defining Custom Pipelines in `book.config.yml`
 
 ```yaml
-# book.config.yml
-
-global: # Applied globally to all pipelines
+global:
   meta:
-    title: "My Book"
-    author: "Famous Name"
+    title: "My book"
+    author: "Sample writer"
+    language: en
   stages:
-    - name: ejs # Applied to all ejs stages in every pipeline
-      config:
-        rmWhitespace: true
+    - name: markdown
+      config: { pandocPath: pandoc }
 
 buildPipelines:
-  pdf-lg: # A custom pipeline for a large font pdf
+  large-print:
     meta:
-      title: "My Book (Large Print)" # Overrides global meta
-      fontSize: 18
+      title: "My book (large print)"
     stages:
       - name: ejs
-        config: # Overrides global settings for thie pipeline
-          rmWhitespace: false
       - name: markdown
-      - name: theme
+      - name: themes
+        config: { styleType: pdf }
       - name: writeHtml
       - name: pdf
-        config:
-          lineSpacing: 1.5
 ```
 
-Now `bookpub build pdf-lg` will run the pdf-lg build-pipeline and execute these stages in order: `ejs > markdown > themes > writeHtml > pdf `.
+`bookpub build large-print` uses the PDF stylesheet. Supply a dedicated stylesheet if the shell links to one by pipeline name. Give each pipeline only the stages required for its output.
 
 ---
 
@@ -323,7 +311,7 @@ This is dynamic EJS. If you specify `meta.title` in `book.config.yml`,
 it appears here at build time.
 ```
 
-1. **global** `meta` applie to **all** builds.  
+1. **global** `meta` applies to **all** builds.
 2. **Pipeline-specific** `meta` (defined under a pipeline) override global values for that build only.
 
 ---
@@ -375,10 +363,11 @@ buildPipelines:
       - name: ejs
       - name: compressImages
       - name: markdown
-      - name: theme
+      - name: themes
+      - name: writeHtml
+      - name: pdf
 ```
 
-Here's an example explanation you can include in your README.md under a "Developing Custom Stages" section. This explanation details the API that each stage must follow—specifically, the requirements for the exported `run()` function and its parameters: `manuscript`, `stageConfig`, and `globalConfig`.
 
 ---
 
@@ -410,17 +399,12 @@ Bookpub's modular design allows you to extend or replace any stage by creating a
   ```js
   {
     config: {
-      // Stage-specific configuration options go here.
-      // For example, for the built-in EJS stage:
-      rmWhitespace: true
-    },
-    meta: {
-      // Optional stage-specific metadata.
+      pandocPath: 'pandoc'
     }
   }
   ```
   
-  Use `stageConfig.config` to access options for your stage. For example, if you’re building a custom image compressor, you might include options such as `quality` or `maxWidth` in this object.
+  Use `stageConfig.config` to access the shallow merge of options for your stage. Put metadata only under `global.meta` or `buildPipelines.<type>.meta`. For example, if you’re building a custom image compressor, you might include options such as `quality` or `maxWidth` in this object.
 
 - **`globalConfig` Object**  
   This object contains configuration and metadata that apply to every stage. Typically, it includes:
@@ -442,7 +426,7 @@ By following this API, you ensure that your custom stage can be seamlessly integ
 
 ## Build Outputs
 
-By default, Bookpub outputs to:
+BookPub clears the pipeline output directory before rebuilding. Preserve reviewed copies outside `build/` and `.bookpub/`. Output goes under the following path.
 ```
 build/<buildType>/
 ```

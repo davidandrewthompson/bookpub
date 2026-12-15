@@ -29,27 +29,28 @@ import { program } from 'commander';
 import { readFileSync } from 'node:fs';
 import { build } from '../src/commands/build.js';
 
-const {version} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
-program.name('bookpub')
-  .description('Build books with modular publishing pipelines')
-  .version(version);
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+program.name('bookpub').description('Build books with modular publishing pipelines').version(version);
 
-program.command('build [buildtype]')
+program
+  .command('build [buildtype]')
   .description('Build a pipeline (default html) or all declared pipelines')
-  .action(buildtype => build({buildtype}));
+  .action((buildtype) => build({ buildtype }));
 
-program.command('new <projectName>')
+program
+  .command('new <projectName>')
   .description('Create a book from a bundled example or Git')
   .option('--template <source>', 'ai (default), simple or a Git URL')
   .action(async (projectName, options) => {
-    const {newProject} = await import('../src/commands/new.js');
+    const { newProject } = await import('../src/commands/new.js');
     await newProject(projectName, options, version);
   });
 
-program.command('dev <buildType>')
+program
+  .command('dev <buildType>')
   .description('Serve a local proof and refresh it on edits')
-  .action(async buildType => {
-    const {dev} = await import('../src/commands/dev.js');
+  .action(async (buildType) => {
+    const { dev } = await import('../src/commands/dev.js');
     await dev(buildType);
   });
 
