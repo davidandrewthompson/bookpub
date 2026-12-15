@@ -1,14 +1,16 @@
 {
   "name": "bookpub",
   "version": "1.0.0",
-  "description": "A lightweight book publishing framework cli providing customizable pipelines with stages that can be stacked like legos to create any type/number of publishable assets you need from only one manuscript source, from basic html to buetifully type-set, print-house-ready books.",
+  "description": "Publish Pandoc Markdown and EJS manuscripts with modular HTML, PDF and native EPUB pipelines.",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node bin/bookpub.js",
     "test:unit": "vitest",
     "test:epub": "node --test test/epub.integration.js",
-    "test:features": "cucumber-js --require tests/steps/**/*.js tests/features/**/*.feature"
+    "test:features": "cucumber-js --require tests/steps/**/*.js tests/features/**/*.feature",
+    "test": "node --test test/*.js",
+    "test:new": "node --test test/creation.test.js test/new.integration.js"
   },
   "bin": {
     "bookpub": "./bin/bookpub.js",
@@ -16,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/worlduniting/bookpub.git"
+    "url": "git+https://github.com/davidandrewthompson/bookpub.git"
   },
   "keywords": [
     "book",
@@ -39,13 +41,14 @@
   "author": "Rev. Dave Thompson",
   "license": "WUI-LICENSE",
   "bugs": {
-    "url": "https://github.com/worlduniting/bookpub/issues"
+    "url": "https://github.com/davidandrewthompson/bookpub/issues"
   },
-  "homepage": "https://github.com/worlduniting/bookpub#readme",
+  "homepage": "https://github.com/davidandrewthompson/bookpub#readme",
   "dependencies": {
     "@likecoin/epubcheck-ts": "0.7.0",
     "@xmldom/xmldom": "^0.8.15",
     "chalk": "^5.2.0",
+    "chokidar": "^4.0.3",
     "commander": "^10.0.1",
     "css-tree": "^3.2.1",
     "ejs": "^3.1.8",
@@ -54,6 +57,7 @@
     "fs-extra": "^11.1.1",
     "inquirer": "^9.2.3",
     "js-yaml": "^4.1.0",
+    "open": "^10.1.0",
     "sass": "^1.57.0",
     "ws": "^8.18.3",
     "yaml": "^2.8.0"
@@ -63,11 +67,9 @@
     "@babel/preset-env": "^7.26.8",
     "@cucumber/cucumber": "^11.2.0",
     "babel-jest": "^29.7.0",
-    "browser-sync": "^3.0.3",
     "chai": "^4.3.7",
     "chai-fs": "^2.0.0",
     "cheerio": "^1.0.0",
-    "chokidar": "^4.0.3",
     "esdoc": "^1.1.0",
     "esdoc-standard-plugin": "^1.0.0",
     "execa": "^9.5.2",
@@ -75,14 +77,13 @@
     "live-server": "^1.2.2",
     "mocha": "^10.2.0",
     "mock-stdin": "^1.0.0",
-    "open": "^10.1.0",
     "puppeteer": "^24.2.0",
     "vitest": "^3.0.5"
   },
   "files": [
     "bin",
     "src",
-    "test"
+    "C-MIT-LICENSE"
   ],
   "engines": {
     "node": ">=18.0.0"
